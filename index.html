@@ -1,0 +1,102 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>حرب شوارع العراق</title>
+<style>
+body{margin:0;background:#151a16;color:white;font-family:Arial;text-align:center}
+h2{color:#65d879}
+canvas{width:96%;max-width:600px;background:#555;border:2px solid #777;touch-action:none}
+.controls{display:flex;justify-content:center;gap:12px;margin:15px}
+button{background:#287d42;color:white;border:0;border-radius:12px;padding:16px;font-size:19px}
+</style>
+</head>
+<body>
+<h2>🇮🇶 حرب شوارع العراق</h2>
+<p id="mission">المهمة 1: حماية شوارع الموصل</p>
+<canvas id="game" width="600" height="400"></canvas>
+<p id="score">النقاط: 0</p>
+<div class="controls">
+<button onclick="move(0,-1)">⬆️</button>
+<button onclick="move(-1,0)">⬅️</button>
+<button onclick="shoot()">🔫</button>
+<button onclick="move(1,0)">➡️</button>
+<button onclick="move(0,1)">⬇️</button>
+</div>
+<script>
+const c=document.getElementById("game");
+const ctx=c.getContext("2d");
+let player={x:300,y:300};
+let enemies=[];
+let bullets=[];
+let score=0;
+function spawn(){
+enemies.push({x:40+Math.random()*520,y:40+Math.random()*180});
+}
+for(let i=0;i<4;i++)spawn();
+function move(x,y){
+player.x=Math.max(15,Math.min(585,player.x+x*18));
+player.y=Math.max(15,Math.min(385,player.y+y*18));
+}
+function shoot(){
+bullets.push({x:player.x,y:player.y-15});
+}
+function draw(){
+ctx.fillStyle="#62685c";
+ctx.fillRect(0,0,600,400);
+ctx.fillStyle="#343b35";
+ctx.fillRect(0,110,600,180);
+ctx.fillStyle="#777";
+for(let i=0;i<600;i+=100){
+ctx.fillRect(i,110,65,180);
+}
+ctx.fillStyle="#c5bba2";
+ctx.fillRect(20,20,120,65);
+ctx.fillRect(440,20,130,65);
+ctx.fillRect(20,315,120,65);
+ctx.fillRect(440,315,130,65);
+ctx.fillStyle="white";
+ctx.font="17px Arial";
+ctx.fillText("الموصل",260,30);
+ctx.fillStyle="#287d42";
+ctx.fillRect(player.x-10,player.y-12,20,25);
+ctx.fillStyle="#e5c49c";
+ctx.beginPath();
+ctx.arc(player.x,player.y-17,8,0,7);
+ctx.fill();
+ctx.fillStyle="#ffdd35";
+bullets.forEach(b=>{
+b.y-=8;
+ctx.beginPath();
+ctx.arc(b.x,b.y,4,0,7);
+ctx.fill();
+});
+ctx.fillStyle="#ed5555";
+enemies.forEach(e=>{
+ctx.beginPath();
+ctx.arc(e.x,e.y,11,0,7);
+ctx.fill();
+});
+enemies=enemies.filter(e=>{
+return !bullets.some(b=>{
+if(Math.hypot(b.x-e.x,b.y-e.y)<18){
+score++;
+document.getElementById("score").innerText="النقاط: "+score;
+return true;
+}
+return false;
+});
+});
+bullets=bullets.filter(b=>b.y>0);
+if(enemies.length<4)spawn();
+if(score>=10){
+document.getElementById("mission").innerText="أحسنت! أكملت المهمة الأولى 🇮🇶";
+}
+requestAnimationFrame(draw);
+}
+draw();
+</script>
+</body>
+</html>
